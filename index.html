@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Stacey’s 5K Trainer — Plan • Timer • Log</title>
+  <style>
+    :root{
+      --navy:#0a2a43;
+      --tiffany:#81D8D0; /* close to Tiffany blue */
+      --ink:#1a1a1a;
+      --bg:#f7fbfb;
+      --card:#ffffff;
+      --accent:#0b7a75;
+      --muted:#6b7b8c;
+      --ok:#2d8659;
+      --warn:#c77d00;
+      --danger:#b33939;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font:16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--ink); background:var(--bg);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background:linear-gradient(90deg,var(--navy), #104a7a);
+      color:white; padding:14px 16px; box-shadow:0 2px 12px rgba(0,0,0,.15);
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    }
+    header h1{font-size:18px; margin:0; letter-spacing:.3px; font-weight:700}
+    header small{opacity:.9}
+    .pill{
+      margin-left:auto; background:rgba(255,255,255,.12); padding:6px 10px; border-radius:999px; font-size:12px;
+      display:flex; align-items:center; gap:6px;
+    }
+    .tabs{display:flex; gap:8px; padding:10px 12px; background:#e8f6f4; flex-wrap:wrap}
+    .tab-btn{
+      border:none; padding:10px 12px; border-radius:10px; background:var(--card); cursor:pointer;
+      box-shadow:0 1px 3px rgba(0,0,0,.12); color:var(--navy); font-weight:600;
+    }
+    .tab-btn.active{background:var(--tiffany); color:#00303d}
+    main{padding:16px; max-width:1100px; margin:0 auto}
+    section{display:none}
+    section.active{display:block}
+    .grid{display:grid; gap:12px}
+    @media(min-width:900px){ .grid.cols-3{grid-template-columns: 1fr 1fr 1fr} .grid.cols-2{grid-template-columns: 1fr 1fr} }
+    .card{
+      background:var(--card); border-radius:14px; padding:14px; box-shadow:0 2px 12px rgba(0,0,0,.08);
+      border:1px solid #e6f0f0;
+    }
+    h2{margin:6px 0 10px 0; color:var(--navy)}
+    h3{margin:6px 0 8px 0; color:#0b3a57}
+    label{display:block; font-weight:600; margin:.4rem 0 .2rem; color:#12344d}
+    input, select, textarea{
+      width:100%; padding:10px; border:1px solid #cfe7e5; border-radius:10px; background:#faffff; font:inherit;
+    }
+    .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+    .row > *{flex:1}
+    .btn{
+      display:inline-block; border:none; padding:12px 14px; border-radius:12px; font-weight:700; cursor:pointer;
+      background:var(--navy); color:white; box-shadow:0 2px 10px rgba(0,0,0,.15);
+    }
+    .btn.ghost{background:transparent; color:var(--navy); border:2px solid var(--navy)}
+    .btn.accent{background:var(--tiffany); color:#00303d}
+    .btn.warn{background:var(--warn); color:#1b1000}
+    .btn.danger{background:var(--danger)}
+    .btn.ok{background:var(--ok)}
+    .chip{display:inline-flex; align-items:center; gap:6px; background:#ecfbf8; border:1px solid #ccefeb; color:#0a4a46; padding:6px 9px; border-radius:999px; font-size:12px; font-weight:700}
+    .muted{color:var(--muted)}
+    .kpi{font-size:14px; color:#0b3a57}
+    .kpi b{font-size:22px; display:block; color:var(--navy)}
+    table{width:100%; border-collapse:collapse; font-size:14px}
+    th,td{padding:8px; border-bottom:1px solid #eaf2f2; text-align:left}
+    tr.done{opacity:.6; text-decoration:line-through}
+    .timer{
+      text-align:center; padding:16px; border-radius:16px;
+      background:linear-gradient(135deg,#e7fbfa, #d8edf5);
+      border:1px solid #cfe7e5;
+    }
+    .timer .time{font-size:56px; font-weight:800; letter-spacing:1px; color:#0b3a57}
+    .timer .phase{font-size:16px; font-weight:800; color:#0a2a43; margin-bottom:8px}
+    .timer .next{font-size:13px; color:#375b6f}
+    .big-actions{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:12px}
+    .big-actions .btn{font-size:16px; padding:14px 18px}
+    .callout{border-left:6px solid var(--tiffany); background:#eefcf9; padding:10px 12px; border-radius:6px}
+    .notice{border-left:6px solid #ffd36b; background:#fff8e6; padding:10px 12px; border-radius:6px}
+    .success{border-left:6px solid #8bd8bd; background:#f1fff8; padding:10px 12px; border-radius:6px}
+    .dangerous{border-left:6px solid #ff8a8a; background:#fff1f1; padding:10px 12px; border-radius:6px}
+    code, .kbd{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:6px; padding:2px 6px}
+    footer{padding:30px 16px; color:#6b7b8c; text-align:center}
+    .small{font-size:12px}
+  </style>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0a2a43">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="5K Trainer">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+</head>
+<body>
+  <header>
+    <h1>Stacey’s 5K Trainer</h1>
+    <small>Plan • Timer • Log</small>
+    <span class="pill"><span id="raceCountdown">Race: not set</span></span>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="today">Today</button>
+    <button class="tab-btn" data-tab="plan">Plan</button>
+    <button class="tab-btn" data-tab="timer">Timer</button>
+    <button class="tab-btn" data-tab="log">Log</button>
+    <button class="tab-btn" data-tab="settings">Settings</button>
+    <button class="tab-btn" data-tab="tips">Tips</button>
+  </nav>
+
+  <main>
+    <section id="today" class="active">
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>Today's Workout</h2>
+          <div id="todayWorkout">No workout scheduled. Set a race date & plan in Settings →</div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn accent" id="startToday">Start Timer</button>
+            <button class="btn ghost" id="swapLowEnergy">Swap to Low‑Energy Option</button>
+          </div>
+          <p class="muted small" id="todayNotes"></p>
+        </div>
+        <div class="card">
+          <h2>Fast Stats</h2>
+          <div class="grid cols-3">
+            <div class="kpi">This Week<b id="kpiWeek">0</b>sessions</div>
+            <div class="kpi">Streak<b id="kpiStreak">0</b>days</div>
+            <div class="kpi">Protein Target<b id="kpiProtein">—</b>per day</div>
+          </div>
+          <div class="callout" style="margin-top:10px">
+            <b>Perimenopause mode:</b> <span id="periStatus">Off</span> • Carb timing tips enabled, recovery prompts on.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="plan">
+      <div class="card">
+        <h2>Your 8-Week Plan (editable)</h2>
+        <p class="muted">Each row is a day. The <span class="kbd">Workout</span> uses a simple recipe language (examples below). Dates populate automatically from your <b>race date</b> backward.</p>
+        <div class="row">
+          <input id="filterWeek" placeholder="Filter: week # or text e.g., Week 3 or Cross‑Train"/>
+          <button class="btn" id="addRow">Add Day</button>
+          <button class="btn ghost" id="resetDefault">Restore Our Plan</button>
+          <button class="btn accent" id="savePlan">Save</button>
+        </div>
+        <div style="overflow:auto; margin-top:10px">
+          <table id="planTable">
+            <thead><tr><th>Date</th><th>Week</th><th>Day</th><th>Title</th><th>Workout (recipe)</th><th>Notes</th><th>⋯</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <details style="margin-top:10px">
+          <summary><b>Recipe Language</b> (examples)</summary>
+          <div class="notice" style="margin-top:8px">
+            <ul>
+              <li><code>Warmup 5m; (Run 1m, Walk 1.5m) x8; Cooldown 5m</code></li>
+              <li><code>Run Easy 20m</code> • <code>Cross‑Train 30m (bike/elliptical)</code></li>
+              <li><code>Run 3m, Walk 2m x5</code> (shorthand; Warmup/Cooldown optional)</li>
+              <li><code>Rest</code> or <code>Mobility 15m</code></li>
+            </ul>
+            <p class="small">m = minutes, s = seconds. The timer parses these automatically.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="timer">
+      <div class="card timer">
+        <div class="phase" id="phase">Ready</div>
+        <div class="time" id="display">00:00</div>
+        <div class="next" id="nextUp">Next: —</div>
+        <div class="big-actions">
+          <button class="btn ok" id="start">Start</button>
+          <button class="btn warn" id="pause">Pause</button>
+          <button class="btn danger" id="reset">Reset</button>
+        </div>
+        <div style="margin-top:12px">
+          <label for="timerRecipe">Workout Recipe</label>
+          <textarea id="timerRecipe" rows="3" placeholder="Paste from plan, e.g. Warmup 5m; (Run 1m, Walk 1.5m) x8; Cooldown 5m"></textarea>
+          <div class="row" style="margin-top:6px">
+            <button class="btn" id="loadToday">Load Today</button>
+            <button class="btn ghost" id="beep">Test Beep</button>
+            <label class="row" style="align-items:center; gap:6px; flex:0 0 auto">
+              <input type="checkbox" id="soundOn" checked/> Sound
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Pace Helper</h3>
+        <div class="row">
+          <div>
+            <label>Target 5K Finish (mm:ss)</label>
+            <input id="targetFinish" placeholder="45:00"/>
+          </div>
+          <div>
+            <label>Recommended Easy Pace</label>
+            <input id="easyPace" disabled/>
+          </div>
+        </div>
+        <p class="muted small">Rule of thumb: Easy pace ≈ (5K pace + 60–90 sec / mile). This calculator estimates based on your target finish.</p>
+      </div>
+    </section>
+
+    <section id="log">
+      <div class="card">
+        <h2>Training Log</h2>
+        <div class="row">
+          <input id="logSearch" placeholder="Search logs (e.g., Week 4, easy, cramps)"/>
+          <button class="btn ghost" id="exportJSON">Export</button>
+          <input type="file" id="importJSON" accept="application/json" style="display:none"/>
+          <button class="btn" id="importButton">Import</button>
+          <button class="btn danger" id="clearLogs">Clear All Logs</button>
+        </div>
+        <div style="overflow:auto; margin-top:10px">
+          <table id="logTable">
+            <thead><tr><th>Date</th><th>Title</th><th>Planned</th><th>Completed</th><th>Time</th><th>Notes</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings">
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>Basics</h2>
+          <label>Race Date</label>
+          <input type="date" id="raceDate"/>
+          <label>Preferred Run Days (comma list)</label>
+          <input id="runDays" placeholder="Tue, Thu, Sat"/>
+          <label>Body Weight (lbs) for protein estimate</label>
+          <input id="bodyWeight" type="number" placeholder="145"/>
+          <div class="row" style="margin-top:8px">
+            <button class="btn accent" id="applySettings">Apply</button>
+            <button class="btn ghost" id="resetAll">Reset All</button>
+          </div>
+          <p class="muted small">Protein target uses 1.6–2.0 g/kg/day. You can adjust in your notes.</p>
+        </div>
+        <div class="card">
+          <h2>Modes</h2>
+          <label><input type="checkbox" id="periMode"> Perimenopause Mode</label>
+          <label><input type="checkbox" id="notifMode"> Desktop Notifications</label>
+          <p class="muted small">Notifications use your browser’s permission to ping the end of an interval.</p>
+          <div class="success" style="margin-top:8px">
+            <b>Low‑Energy Swap</b>: Enable in Today → swaps today’s run for <i>Cross‑Train 30m</i> or <i>Mobility 20m</i> and keeps your streak alive.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tips">
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>Perimenopause Adaptations</h2>
+          <ul>
+            <li><b>Protein</b>: Aim for ~1.6–2.0 g/kg/day. The Basics tab estimates this for you.</li>
+            <li><b>Carb timing</b>: Prioritize around runs (pre/post) vs evenly all day.</li>
+            <li><b>Strength</b>: Keep 2×/week for bone density & lean mass.</li>
+            <li><b>Recovery</b>: Guard sleep; consider cooling routine, magnesium or tart cherry if helpful.</li>
+            <li><b>Anti‑inflammatory foods</b>: Olive oil, berries, turmeric/ginger, fatty fish. Limit alcohol & ultra‑processed foods.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Smart Tweaks</h2>
+          <ul>
+            <li><b>Low Energy Days</b>: Swap the session (keeps streak).</li>
+            <li><b>Hydration</b>: 1–2 cups water in the 90m before a run; small top‑up 10–15m pre‑run.</li>
+            <li><b>Warmup</b>: 5 minutes brisk walk + mobility.</li>
+            <li><b>RPE Check</b>: Most runs should feel 3–4/10 “easy.”</li>
+            <li><b>Shoes</b>: Replace around 300–500 miles.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="small">Built for you ♥ — stores data locally in your browser (no sign‑in). Export/Import in Log tab.</div>
+  </footer>
+
+  <audio id="beeper" preload="auto">
+    <source src="data:audio/wav;base64,UklGRhQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQgAAAAA/////wAAAP///wAAAP///wAAAP///wAAAP///w==" type="audio/wav">
+  </audio>
+
+<script>
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+// ---- Tabs ----
+$$('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    $$('main section').forEach(s => s.classList.remove('active'));
+    $('#'+tab).classList.add('active');
+  });
+});
+
+// ---- State ----
+const LS = {
+  get: (k, d) => {
+    try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; }
+  },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+};
+
+const defaultPlan = () => {
+  // 8-week, 3 run days/week + 2 optional cross-train. Derived from common C25K structure.
+  // You can edit in the table UI.
+  const weeks = [];
+  weeks.push(
+    ["Week 1","Day 1","Run/Walk","Warmup 5m; (Run 1m, Walk 1.5m) x8; Cooldown 5m","Easy effort"],
+    ["Week 1","Day 2","Cross‑Train","Cross‑Train 30m (bike/elliptical)","Optional"],
+    ["Week 1","Day 3","Run/Walk","Warmup 5m; (Run 1m, Walk 1.5m) x8; Cooldown 5m",""],
+    ["Week 1","Day 4","Mobility","Mobility 15m","Optional"],
+    ["Week 1","Day 5","Run/Walk","Warmup 5m; (Run 1m, Walk 1.5m) x8; Cooldown 5m",""],
+    ["Week 1","Day 6","Rest","Rest",""],
+    ["Week 1","Day 7","Rest","Rest",""],
+
+    ["Week 2","Day 1","Run/Walk","Warmup 5m; (Run 1.5m, Walk 2m) x6; Cooldown 5m",""],
+    ["Week 2","Day 2","Cross‑Train","Cross‑Train 30m","Optional"],
+    ["Week 2","Day 3","Run/Walk","Warmup 5m; (Run 1.5m, Walk 2m) x6; Cooldown 5m",""],
+    ["Week 2","Day 4","Mobility","Mobility 15m","Optional"],
+    ["Week 2","Day 5","Run/Walk","Warmup 5m; (Run 1.5m, Walk 2m) x6; Cooldown 5m",""],
+    ["Week 2","Day 6","Rest","Rest",""],
+    ["Week 2","Day 7","Rest","Rest",""],
+
+    ["Week 3","Day 1","Run/Walk","Warmup 5m; (Run 2m, Walk 2m) x6; Cooldown 5m",""],
+    ["Week 3","Day 2","Cross‑Train","Cross‑Train 30m","Optional"],
+    ["Week 3","Day 3","Run/Walk","Warmup 5m; (Run 3m, Walk 2m) x5; Cooldown 5m",""],
+    ["Week 3","Day 4","Mobility","Mobility 15m","Optional"],
+    ["Week 3","Day 5","Run/Walk","Warmup 5m; (Run 3m, Walk 2m) x5; Cooldown 5m",""],
+    ["Week 3","Day 6","Rest","Rest",""],
+    ["Week 3","Day 7","Rest","Rest",""],
+
+    ["Week 4","Day 1","Run/Walk","Warmup 5m; (Run 4m, Walk 2m) x5; Cooldown 5m",""],
+    ["Week 4","Day 2","Cross‑Train","Cross‑Train 30m","Optional"],
+    ["Week 4","Day 3","Run/Walk","Warmup 5m; (Run 5m, Walk 2m) x4; Cooldown 5m",""],
+    ["Week 4","Day 4","Mobility","Mobility 20m","Optional"],
+    ["Week 4","Day 5","Run/Walk","Warmup 5m; (Run 5m, Walk 2m) x4; Cooldown 5m",""],
+    ["Week 4","Day 6","Rest","Rest",""],
+    ["Week 4","Day 7","Rest","Rest",""],
+
+    ["Week 5","Day 1","Continuous","Warmup 5m; Run Easy 20m; Cooldown 5m",""],
+    ["Week 5","Day 2","Cross‑Train","Cross‑Train 30m","Optional"],
+    ["Week 5","Day 3","Continuous","Warmup 5m; Run Easy 25m; Cooldown 5m",""],
+    ["Week 5","Day 4","Mobility","Mobility 20m","Optional"],
+    ["Week 5","Day 5","Continuous","Warmup 5m; Run Easy 25m; Cooldown 5m",""],
+    ["Week 5","Day 6","Rest","Rest",""],
+    ["Week 5","Day 7","Rest","Rest",""],
+
+    ["Week 6","Day 1","Continuous","Warmup 5m; Run Easy 28m; Cooldown 5m",""],
+    ["Week 6","Day 2","Cross‑Train","Cross‑Train 30m","Optional"],
+    ["Week 6","Day 3","Continuous","Warmup 5m; Run Easy 30m; Cooldown 5m",""],
+    ["Week 6","Day 4","Mobility","Mobility 20m","Optional"],
+    ["Week 6","Day 5","Continuous","Warmup 5m; Run Easy 30m; Cooldown 5m",""],
+    ["Week 6","Day 6","Rest","Rest",""],
+    ["Week 6","Day 7","Rest","Rest",""],
+
+    ["Week 7","Day 1","Continuous","Warmup 5m; Run Easy 32m; Cooldown 5m",""],
+    ["Week 7","Day 2","Cross‑Train","Cross‑Train 25m","Optional"],
+    ["Week 7","Day 3","Continuous","Warmup 5m; Run Easy 34m; Cooldown 5m",""],
+    ["Week 7","Day 4","Mobility","Mobility 15m","Optional"],
+    ["Week 7","Day 5","Continuous","Warmup 5m; Run Easy 35m; Cooldown 5m",""],
+    ["Week 7","Day 6","Rest","Rest",""],
+    ["Week 7","Day 7","Rest","Rest",""],
+
+    ["Week 8","Day 1","Taper","Warmup 5m; Run Easy 25m; Cooldown 5m",""],
+    ["Week 8","Day 2","Mobility","Mobility 15m","Optional"],
+    ["Week 8","Day 3","Sharpen","Warmup 5m; (Run 1m, Walk 1m) x6; Cooldown 5m","Stay relaxed"],
+    ["Week 8","Day 4","Rest","Rest",""],
+    ["Week 8","Day 5","RACE","Warmup 10m; 5K Race; Cooldown 10m","Have fun!"],
+    ["Week 8","Day 6","Rest","Rest",""],
+    ["Week 8","Day 7","Celebrate","Walk 20m","Optional"]
+  );
+  // Convert to objects with relative index; dates assigned later.
+  return weeks.map(x => ({date:"", week:x[0], day:x[1], title:x[2], workout:x[3], notes:x[4]}));
+};
+
+let state = {
+  raceDate: LS.get('raceDate', ''),
+  runDays: LS.get('runDays', 'Tue, Thu, Sat'),
+  bodyWeight: LS.get('bodyWeight', 145),
+  periMode: LS.get('periMode', false),
+  notifMode: LS.get('notifMode', false),
+  plan: LS.get('plan', defaultPlan()),
+  logs: LS.get('logs', [])
+};
+
+// ---- Helpers ----
+function saveState(){
+  LS.set('raceDate', state.raceDate);
+  LS.set('runDays', state.runDays);
+  LS.set('bodyWeight', state.bodyWeight);
+  LS.set('periMode', state.periMode);
+  LS.set('notifMode', state.notifMode);
+  LS.set('plan', state.plan);
+  LS.set('logs', state.logs);
+  updateUI();
+}
+
+function formatDate(d){
+  if(!d) return '';
+  const dt = new Date(d);
+  return dt.toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric'});
+}
+
+function daysBetween(a,b){
+  return Math.ceil((b - a)/(1000*60*60*24));
+}
+
+function computeProteinRange(lbs){
+  const kg = (+lbs||0)/2.20462;
+  if(!kg) return '—';
+  const low = Math.round(kg*1.6);
+  const high = Math.round(kg*2.0);
+  return `${low}–${high} g`;
+}
+
+// Assign dates to plan backwards from race date
+function assignDates(){
+  if(!state.raceDate){ state.plan.forEach((p)=>p.date=""); return; }
+  const race = new Date(state.raceDate + 'T12:00:00');
+  // Plan has 56 days; race aligns with Week 8 Day 5.
+  const raceIndex = state.plan.findIndex(p=>p.week==='Week 8' && p.day==='Day 5');
+  const base = raceIndex>-1 ? raceIndex : state.plan.length-1;
+  // assign sequentially
+  for(let i=0;i<state.plan.length;i++){
+    const idxFromStart = i - base;
+    const d = new Date(race);
+    d.setDate(race.getDate() + idxFromStart);
+    state.plan[i].date = d.toISOString().slice(0,10);
+  }
+}
+
+function updateCountdown(){
+  const span = $('#raceCountdown');
+  if(!state.raceDate){ span.textContent = 'Race: not set'; return; }
+  const today = new Date();
+  const race = new Date(state.raceDate + 'T00:00:00');
+  const days = daysBetween(today, race);
+  span.textContent = `Race: ${race.toLocaleDateString()} (${days>=0?days+' days':'passed'})`;
+}
+
+function weekOf(dateStr){
+  const item = state.plan.find(p=>p.date===dateStr);
+  return item ? item.week : '';
+}
+
+// ---- Plan Table ----
+function renderPlan(filter=''){
+  const tb = $('#planTable tbody');
+  tb.innerHTML = '';
+  state.plan.forEach((row, idx) => {
+    const match = `${row.week} ${row.day} ${row.title} ${row.workout} ${row.notes}`.toLowerCase();
+    if(filter && !match.includes(filter.toLowerCase())) return;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input value="${row.date}" data-k="date" data-i="${idx}" type="date"/></td>
+      <td><input value="${row.week}" data-k="week" data-i="${idx}"/></td>
+      <td><input value="${row.day}" data-k="day" data-i="${idx}"/></td>
+      <td><input value="${row.title}" data-k="title" data-i="${idx}"/></td>
+      <td><input value="${row.workout}" data-k="workout" data-i="${idx}"/></td>
+      <td><input value="${row.notes??''}" data-k="notes" data-i="${idx}"/></td>
+      <td><button class="btn ghost" data-del="${idx}">✕</button></td>
+    `;
+    tb.appendChild(tr);
+  });
+  // listeners
+  tb.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('change', (e)=>{
+      const i = +e.target.dataset.i; const k = e.target.dataset.k;
+      state.plan[i][k] = e.target.value;
+      saveState();
+    });
+  });
+  tb.querySelectorAll('button[data-del]').forEach(b=>{
+    b.addEventListener('click', (e)=>{
+      const i = +e.target.dataset.del;
+      state.plan.splice(i,1);
+      saveState(); renderPlan($('#filterWeek').value);
+    });
+  });
+}
+
+$('#addRow').addEventListener('click', ()=>{
+  state.plan.push({date:"", week:"Week ?", day:"Day ?", title:"Custom", workout:"Run Easy 20m", notes:""});
+  saveState(); renderPlan($('#filterWeek').value);
+});
+$('#resetDefault').addEventListener('click', ()=>{
+  if(confirm('Restore the default 8‑week plan? This will replace your current plan (logs stay).')){
+    state.plan = defaultPlan();
+    assignDates();
+    saveState(); renderPlan($('#filterWeek').value);
+  }
+});
+$('#savePlan').addEventListener('click', ()=>{
+  saveState();
+  alert('Plan saved.');
+});
+$('#filterWeek').addEventListener('input', (e)=>{
+  renderPlan(e.target.value.trim());
+});
+
+// ---- Today ----
+function computeToday(){
+  const todayStr = new Date().toISOString().slice(0,10);
+  const item = state.plan.find(p=>p.date===todayStr);
+  const el = $('#todayWorkout');
+  const notes = $('#todayNotes');
+  if(!item){ el.textContent = 'No workout scheduled today.'; notes.textContent=''; return null; }
+  el.innerHTML = `<b>${item.title}</b> — <span class="muted">${item.week} • ${item.day} • ${formatDate(item.date)}</span><br><code>${item.workout}</code>`;
+  notes.textContent = item.notes||'';
+  return item;
+}
+
+$('#swapLowEnergy').addEventListener('click', ()=>{
+  const today = computeToday();
+  if(!today) return;
+  let swap = (today.title.toLowerCase().includes('run')) ? "Cross‑Train 30m (bike/elliptical)" : "Mobility 20m";
+  $('#todayWorkout').innerHTML += `<div class="notice" style="margin-top:8px"><b>Low‑Energy Swap active:</b> ${swap}</div>`;
+  $('#timerRecipe').value = swap;
+});
+
+$('#startToday').addEventListener('click', ()=>{
+  const t = computeToday();
+  if(!t){ alert('No workout scheduled today.'); return; }
+  $('#timerRecipe').value = t.workout;
+  // switch to Timer tab
+  document.querySelector('.tab-btn[data-tab="timer"]').click();
+  startTimer();
+});
+
+// ---- Metrics ----
+function updateKPIs(){
+  // This week sessions (Mon-Sun)
+  const now = new Date();
+  const day = now.getDay(); // 0 Sun
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - ((day+6)%7));
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate()+6);
+  const count = state.logs.filter(x => {
+    const d = new Date(x.date);
+    return d>=monday && d<=sunday;
+  }).length;
+  $('#kpiWeek').textContent = count;
+
+  // Streak: count consecutive days with any log, ending today
+  let streak=0;
+  for(let i=0;i<365;i++){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const ds = d.toISOString().slice(0,10);
+    const has = state.logs.some(x=>x.date===ds);
+    if(has) streak++; else break;
+  }
+  $('#kpiStreak').textContent = streak;
+  $('#kpiProtein').textContent = computeProteinRange(state.bodyWeight);
+  $('#periStatus').textContent = state.periMode ? 'On' : 'Off';
+}
+
+// ---- Timer / Parser ----
+let timer = {queue:[], idx:0, remaining:0, running:false, handle:null};
+
+function parseRecipe(txt){
+  // returns steps: [{label, seconds}]
+  if(!txt || !txt.trim()) return [];
+  // expand xN
+  // Split by ; then handle groups in ()
+  const expanded = [];
+  const tokens = txt.split(';').map(s=>s.trim()).filter(Boolean);
+  for(let t of tokens){
+    const xr = t.match(/(.+?)\s*x\s*(\d+)/i);
+    if(xr){
+      const inner = xr[1].trim();
+      const times = parseInt(xr[2],10);
+      for(let i=0;i<times;i++) expanded.push(inner);
+    }else{
+      expanded.push(t);
+    }
+  }
+  const steps=[];
+  for(let seg of expanded){
+    // If segment has parentheses with comma, treat as group
+    const group = seg.match(/^\((.+)\)$/);
+    if(group){
+      const parts = group[1].split(',').map(s=>s.trim());
+      parts.forEach(p=> steps.push(...parseRecipe(p)));
+      continue;
+    }
+    // Parse label + duration
+    const m = seg.match(/^(.*?)(\d+\.?\d*)\s*([ms])$/i);
+    if(m){
+      const label = m[1].trim() || 'Step';
+      const val = parseFloat(m[2]);
+      const unit = m[3].toLowerCase();
+      const seconds = unit==='m' ? Math.round(val*60) : Math.round(val);
+      steps.push({label, seconds});
+    }else if(/^rest$/i.test(seg)){
+      steps.push({label:'Rest', seconds:0});
+    }else{
+      // If no explicit duration (e.g., "5K Race"), ignore for timer but keep as label 0s
+      steps.push({label:seg, seconds:0});
+    }
+  }
+  // If a label has 0s, keep as informational step for Next display but auto-skip
+  return steps;
+}
+
+function pad(n){ return n<10?('0'+n):n; }
+
+function showStep(){
+  const step = timer.queue[timer.idx];
+  if(!step){ $('#phase').textContent='Done!'; $('#display').textContent='00:00'; $('#nextUp').textContent=''; timer.running=false; return; }
+  $('#phase').textContent = step.label;
+  $('#display').textContent = pad(Math.floor(timer.remaining/60))+':'+pad(timer.remaining%60);
+  const next = timer.queue[timer.idx+1];
+  $('#nextUp').textContent = next ? ('Next: '+next.label+' • '+Math.max(next.seconds,0)+'s') : 'Next: —';
+}
+
+function beep(){
+  if(!$('#soundOn').checked) return;
+  const a = $('#beeper');
+  a.currentTime = 0;
+  a.play().catch(()=>{});
+  if(state.notifMode && 'Notification' in window && Notification.permission==='granted'){
+    new Notification('Interval complete', {body: (timer.queue[timer.idx+1]?.label)||'Done'});
+  }
+}
+
+function nextStep(){
+  timer.idx++;
+  if(timer.idx >= timer.queue.length){ timer.running=false; showStep(); return; }
+  timer.remaining = timer.queue[timer.idx].seconds;
+  // Auto-skip zero-duration informational steps
+  if(timer.remaining===0){ beep(); nextStep(); return; }
+  beep(); showStep();
+}
+
+function tick(){
+  if(!timer.running) return;
+  if(timer.remaining<=0){ nextStep(); return; }
+  timer.remaining--;
+  showStep();
+  timer.handle = setTimeout(tick, 1000);
+}
+
+function startTimer(){
+  const text = $('#timerRecipe').value.trim();
+  const steps = parseRecipe(text);
+  if(!steps.length){ alert('Please enter a workout recipe.'); return; }
+  timer.queue = steps;
+  timer.idx = 0;
+  timer.remaining = steps[0].seconds;
+  timer.running = true;
+  showStep();
+  clearTimeout(timer.handle);
+  tick();
+}
+
+$('#start').addEventListener('click', startTimer);
+$('#pause').addEventListener('click', ()=>{
+  timer.running = !timer.running;
+  if(timer.running){ tick(); $('#pause').textContent='Pause'; } else { clearTimeout(timer.handle); $('#pause').textContent='Resume'; }
+});
+$('#reset').addEventListener('click', ()=>{
+  timer.running=false; clearTimeout(timer.handle);
+  timer.idx=0; timer.remaining=0; $('#phase').textContent='Ready'; $('#display').textContent='00:00'; $('#nextUp').textContent='Next: —';
+});
+$('#beep').addEventListener('click', beep);
+$('#loadToday').addEventListener('click', ()=>{
+  const t = computeToday();
+  if(t) $('#timerRecipe').value = t.workout;
+});
+
+// ---- Logs ----
+function renderLogs(filter=''){
+  const tb = $('#logTable tbody'); tb.innerHTML='';
+  const rows = state.logs.slice().reverse();
+  for(const r of rows){
+    const text = `${r.date} ${r.title} ${r.planned} ${r.completed} ${r.time} ${r.notes}`.toLowerCase();
+    if(filter && !text.includes(filter.toLowerCase())) continue;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${formatDate(r.date)}</td><td>${r.title}</td><td><code>${r.planned||''}</code></td><td>${r.completed?'Yes':'No'}</td><td>${r.time||''}</td><td>${r.notes||''}</td>`;
+    tb.appendChild(tr);
+  }
+}
+$('#logSearch').addEventListener('input', (e)=> renderLogs(e.target.value));
+
+function addLog(entry){
+  state.logs.push(entry);
+  saveState();
+  renderLogs($('#logSearch').value);
+}
+
+$('#exportJSON').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify({plan:state.plan, logs:state.logs}, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = '5k_trainer_data.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+$('#importButton').addEventListener('click', ()=> $('#importJSON').click());
+$('#importJSON').addEventListener('change', (e)=>{
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      if(data.plan) state.plan = data.plan;
+      if(data.logs) state.logs = data.logs;
+      saveState(); renderPlan(); assignDates(); computeToday(); renderLogs();
+      alert('Data imported.');
+    }catch(err){ alert('Could not import JSON.'); }
+  };
+  reader.readAsText(file);
+});
+$('#clearLogs').addEventListener('click', ()=>{
+  if(confirm('Clear all logs?')){ state.logs = []; saveState(); renderLogs(); }
+});
+
+// ---- Settings ----
+function applySettings(){
+  state.raceDate = $('#raceDate').value;
+  state.runDays = $('#runDays').value || 'Tue, Thu, Sat';
+  state.bodyWeight = +$('#bodyWeight').value || 145;
+  state.periMode = $('#periMode').checked;
+  state.notifMode = $('#notifMode').checked;
+  if(state.notifMode && 'Notification' in window && Notification.permission!=='granted'){
+    Notification.requestPermission();
+  }
+  assignDates();
+  saveState();
+}
+$('#applySettings').addEventListener('click', applySettings);
+$('#resetAll').addEventListener('click', ()=>{
+  if(!confirm('Reset everything to defaults? (Plan, settings, and logs)')) return;
+  state = {
+    raceDate:'',
+    runDays:'Tue, Thu, Sat',
+    bodyWeight:145,
+    periMode:false,
+    notifMode:false,
+    plan: defaultPlan(),
+    logs: []
+  };
+  assignDates();
+  saveState();
+});
+
+// ---- Pace Helper ----
+function msFromMMSS(mmss){
+  const [m,s] = mmss.split(':').map(x=>parseInt(x||'0',10));
+  return (m*60 + (s||0))*1000;
+}
+function mmssFromSeconds(sec){
+  const m = Math.floor(sec/60), s = Math.round(sec%60);
+  return pad(m)+':'+pad(s);
+}
+$('#targetFinish').addEventListener('input', ()=>{
+  const t = $('#targetFinish').value;
+  if(!t.includes(':')){ $('#easyPace').value=''; return; }
+  const ms = msFromMMSS(t);
+  const pace5k = ms/3.10686/1000; // seconds per mile
+  const easyLow = pace5k + 60;
+  const easyHigh = pace5k + 90;
+  $('#easyPace').value = mmssFromSeconds((easyLow+easyHigh)/2) + ' /mi (est)';
+});
+
+// ---- Initial Render ----
+function updateUI(){
+  $('#raceDate').value = state.raceDate;
+  $('#runDays').value = state.runDays;
+  $('#bodyWeight').value = state.bodyWeight;
+  $('#periMode').checked = state.periMode;
+  $('#notifMode').checked = state.notifMode;
+  updateCountdown();
+  renderPlan($('#filterWeek').value);
+  computeToday();
+  renderLogs($('#logSearch').value);
+  updateKPIs();
+}
+assignDates();
+updateUI();
+
+// ---- Auto log when timer finishes ----
+const origNextStep = nextStep;
+nextStep = function(){
+  const beforeIdx = timer.idx;
+  origNextStep();
+  // When finished (idx out of range)
+  if(beforeIdx !== timer.idx && timer.idx >= (timer.queue?.length||0)){
+    const today = computeToday();
+    addLog({
+      date: new Date().toISOString().slice(0,10),
+      title: today? (today.title + ' ('+today.week+' '+today.day+')') : 'Custom Session',
+      planned: today? today.workout : $('#timerRecipe').value.trim(),
+      completed: true,
+      time: document.getElementById('display').textContent,
+      notes: state.periMode? 'Peri mode ON' : ''
+    });
+    alert('Workout complete! Logged in your Training Log.');
+  }
+};
+</script>
+
+<script>
+// Register service worker (requires HTTPS or localhost)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try { await navigator.serviceWorker.register('./service-worker.js'); }
+    catch(e){ console.warn('SW registration failed', e); }
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "Stacey’s 5K Trainer — Plan • Timer • Log",
+  "short_name": "5K Trainer",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7fbfb",
+  "theme_color": "#0a2a43",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
